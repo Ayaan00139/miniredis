@@ -2,20 +2,14 @@ package main
 
 import "fmt"
 
-type Store struct{
-	data map[string]string
-}
-
-func NewStore() *Store{
-	return &Store{
-		data:make(map[string]string),
-	}
-}
-
-func (s *Store) Get(key string) (string, bool){
-	
-}
-
 func main(){
-	fmt.Println("something")
+	s:=NewStore()
+	s.Set("key1","value1")
+	s.Delete("key1")
+
+	value, err:=s.Get("key1")
+	if err!=nil{
+		fmt.Println(err)
+	}
+	fmt.Println(value)
 }
