@@ -30,14 +30,20 @@ func TestKeys_EmptyStore(t *testing.T) {
 func TestSetGet_RoundTrip(t *testing.T) {
 	store:=NewStore()
 	store.Set("Hello","World")
-	val,ok:=store.Get("Hello")
-	if !ok || val!="World"{
+	val,err:=store.Get("Hello")
+	if val!="World"{
 		t.Errorf("Get wanted %v but returned %v", "World", val)
 	}
+	if err!=nil{
+		t.Errorf("Got Error: %v", err)
+	}
 
-	val,ok=store.Get("missed")
-	if ok || val!=""{
+	val,err=store.Get("missed")
+	if val!=""{
 		t.Errorf("Get () Failed")
+	}
+	if err==nil{
+		t.Errorf("Get(\"missed\") expected error, got nil")
 	}
 } 
 
@@ -67,7 +73,7 @@ func TestDelete(t *testing.T) {
 				t.Errorf("after Delete(%q): Len() = %d, want %d", tc.deleteKey, got, tc.wantLen)
 			}
 
-			if _, ok := store.Get(tc.deleteKey); ok {
+			if _, err := store.Get(tc.deleteKey); err==nil {
 				t.Errorf("after Delete(%q): key still present", tc.deleteKey)
 			}
 		})
