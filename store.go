@@ -1,21 +1,25 @@
 package main
 
 import (
-	"sort"
-	"log"
 	"errors"
+	"fmt"
+	"log"
+	"sort"
 )
 
 var ErrKeyDoesNotExit=errors.New("key does not exist")
 var ErrEmptyKey=errors.New("Key Is Mandatory")
+var ErrMaxLimitReached=errors.New("Max Limit Reached")
 
 type Store struct{
 	data map[string]string
+	maxSize int // 0 = unlimited
 }
 
-func NewStore() *Store{
+func NewStore(maxSize int) *Store{
 	return &Store{
 		data: make(map[string]string),
+		maxSize: maxSize,
 	}
 }
 
@@ -45,8 +49,20 @@ func (s *Store) Get(key string) (string, error){
 	return value,nil
 }
 
-func (s *Store) Set(key,value string){
+func (s *Store) Set(key,value string)error{
+	if key==""{
+		return ErrEmptyKey
+	}
+
+	_,exist:=s.data[key]
+
+	if s.maxSize>0 && len(s.data)>=s.maxSize && !exist{
+		return fmt.Errorf("Set(%v): %w", key, ErrMaxLimitReached)
+	}
+
+
 	s.data[key]=value
+	return nil
 }
 
 func (s *Store) Delete(key string){

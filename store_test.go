@@ -2,12 +2,13 @@ package main
 
 import (
 	"errors"
+	"log"
 	"reflect"
 	"testing"
 )
 
 func TestKeys_ReturnsAllKeysSorted(t *testing.T) {
-	store := NewStore()
+	store := NewStore(0)
 	store.Set("charlie","3")
 	store.Set("alpha","4")
 	store.Set("bravo","5")
@@ -21,7 +22,7 @@ func TestKeys_ReturnsAllKeysSorted(t *testing.T) {
 } 
 
 func TestKeys_EmptyStore(t *testing.T) {
-	store := NewStore()
+	store := NewStore(0)
 	got:=store.Keys()
 	if len(got)!=0{
 		t.Errorf("Keys() on empty store: %v but we wanted 0", got)
@@ -29,15 +30,42 @@ func TestKeys_EmptyStore(t *testing.T) {
 } 
 
 func TestSetGet_EmptyKeys(t *testing.T) {
-	store := NewStore()
+	store := NewStore(0)
 	_,err:=store.Get("")
 	if !errors.Is(err,ErrEmptyKey){
 		t.Errorf("Get(\"\") Failed")
 	}
 } 
+func TestSet_MaxLength(t *testing.T) {
+	store := NewStore(2)
+	err:=store.Set("a","1")
+	if err!=nil{
+		if errors.Is(err,ErrMaxLimitReached){
+			log.Println(err)
+		}
+	}
+	err=store.Set("b","2")
+	if err!=nil{
+		if errors.Is(err,ErrMaxLimitReached){
+			log.Println(err)
+		}
+	}
+	err=store.Set("a","4")
+	if err!=nil{
+		if errors.Is(err,ErrMaxLimitReached){
+			log.Println(err)
+		}
+	}
+	err=store.Set("a","4")
+	if err!=nil{
+		if errors.Is(err,ErrMaxLimitReached){
+			log.Println(err)
+		}
+	}
+} 
 
 func TestSetGet_RoundTrip(t *testing.T) {
-	store:=NewStore()
+	store:=NewStore(0)
 	store.Set("Hello","World")
 	val,err:=store.Get("Hello")
 	if val!="World"{
@@ -78,7 +106,7 @@ func TestDelete(t *testing.T) {
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			store := NewStore()
+			store := NewStore(0)
 			for k, v := range tc.setup {
 				store.Set(k, v)
 			}
