@@ -1,6 +1,9 @@
 package main
 
-import "fmt"
+import (
+	"errors"
+	"fmt"
+)
 
 func main(){
 	s:=NewStore()
@@ -9,6 +12,9 @@ func main(){
 
 	value, err:=s.Get("key1")
 	if err!=nil{
+		if errors.Is(err, ErrKeyDoesNotExit){
+			return 
+		}
 		fmt.Println(err)
 	}
 	fmt.Println(value)

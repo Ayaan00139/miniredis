@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"reflect"
 	"testing"
 )
@@ -27,6 +28,14 @@ func TestKeys_EmptyStore(t *testing.T) {
 	}
 } 
 
+func TestSetGet_EmptyKeys(t *testing.T) {
+	store := NewStore()
+	_,err:=store.Get("")
+	if !errors.Is(err,ErrEmptyKey){
+		t.Errorf("Get(\"\") Failed")
+	}
+} 
+
 func TestSetGet_RoundTrip(t *testing.T) {
 	store:=NewStore()
 	store.Set("Hello","World")
@@ -39,11 +48,18 @@ func TestSetGet_RoundTrip(t *testing.T) {
 	}
 
 	val,err=store.Get("missed")
+	if err==nil{
+		t.Errorf("Get(\"missed\") expected error, got nil")
+	}
 	if val!=""{
 		t.Errorf("Get () Failed")
 	}
+	val,err=store.Get("")
 	if err==nil{
-		t.Errorf("Get(\"missed\") expected error, got nil")
+		t.Errorf("Get(\"\") expected error, got nil")
+	}
+	if val!=""{
+		t.Errorf("Get () Failed")
 	}
 } 
 

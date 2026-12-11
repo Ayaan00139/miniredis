@@ -7,6 +7,7 @@ import (
 )
 
 var ErrKeyDoesNotExit=errors.New("key does not exist")
+var ErrEmptyKey=errors.New("Key Is Mandatory")
 
 type Store struct{
 	data map[string]string
@@ -33,6 +34,10 @@ func (s *Store) Keys() []string {
 }
 
 func (s *Store) Get(key string) (string, error){
+	if key==""{
+		return "",ErrEmptyKey
+	}
+
 	value,ok:=s.data[key]
 	if !ok{
 		return "", ErrKeyDoesNotExit
