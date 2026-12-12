@@ -11,32 +11,30 @@ import (
 	ttl "github.com/Ayaan00139/miniredis/Stores/ttl-store"
 )
 
-type Storer interface{
-	
-}
-
 func main(){
 	keyValueStore:=kvstore.NewStore(20)
+	kvLogger:=LoggingMiddleware(keyValueStore)
 
-	encrypted, err:=SetKeyWithEncryption(keyValueStore, "a", "Encrypted Message")
+	encrypted, err:=SetKeyWithEncryption(kvLogger, "a", "Encrypted Message")
 	if err!=nil{
 		log.Println(err)
 		return
 	}
 	fmt.Println(encrypted)
-	fmt.Println(keyValueStore.Keys())
+	fmt.Println(kvLogger.Keys())
 
-	TtlStore:=ttl.NewTTLStore(time.Millisecond)
-	encrypted, err=SetKeyWithEncryption(TtlStore, "a", "Encrypted Message")
+	ttlstore:=ttl.NewTTLStore(time.Millisecond)
+	ttlLogger:=LoggingMiddleware(ttlstore)
+	_, err=SetKeyWithEncryption(ttlLogger, "a", "Encrypted Message")
 	if err!=nil{
 		log.Println(err)
 		return
 	}
-	fmt.Println(encrypted)
-	fmt.Println(keyValueStore.Keys())
+	// fmt.Println(encrypted)
+	fmt.Println(ttlLogger.Keys())
 
 	time.Sleep(time.Second)
-	_,err=TtlStore.Get("a")
+	_,err=ttlLogger.Get("a")
 	if err!=nil{
 		log.Println(err)
 		return
