@@ -14,31 +14,34 @@ import (
 func main(){
 	keyValueStore:=kvstore.NewStore(20)
 	kvLogger:=LoggingMiddleware(keyValueStore)
+	kvMetrics:=store.NewMetricsMiddleware(kvLogger)
 
-	encrypted, err:=SetKeyWithEncryption(kvLogger, "a", "Encrypted Message")
+	encrypted, err:=SetKeyWithEncryption(kvMetrics, "a", "Encrypted Message")
 	if err!=nil{
 		log.Println(err)
 		return
 	}
 	fmt.Println(encrypted)
-	fmt.Println(kvLogger.Keys())
+	fmt.Println(kvMetrics.Keys())
 
 	ttlstore:=ttl.NewTTLStore(time.Millisecond)
 	ttlLogger:=LoggingMiddleware(ttlstore)
-	_, err=SetKeyWithEncryption(ttlLogger, "a", "Encrypted Message")
+	ttlmetrics:=store.NewMetricsMiddleware(ttlLogger)
+	_, err=SetKeyWithEncryption(ttlmetrics, "a", "Encrypted Message")
 	if err!=nil{
 		log.Println(err)
 		return
 	}
 	// fmt.Println(encrypted)
-	fmt.Println(ttlLogger.Keys())
+	fmt.Println(ttlmetrics.Keys())
 
 	time.Sleep(time.Second)
-	_,err=ttlLogger.Get("a")
+	_,err=ttlmetrics.Get("a")
 	if err!=nil{
 		log.Println(err)
 		return
 	}
+	ttlmetrics.Report()
 }
 
 func SetKeyWithEncryption(store store.Storer, key, value string) (string, error){

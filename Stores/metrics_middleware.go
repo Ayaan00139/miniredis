@@ -1,0 +1,77 @@
+package store
+
+import (
+	"fmt"
+	"time"
+)
+
+type MetricsMiddleware struct{
+
+	inner 		Storer
+	getCalls 	int
+	setCalls 	int
+	deleteCalls int
+	lenCalls 	int
+	keyCalls 	int
+
+	getmisses 	int
+
+	totalGetLatency time.Duration
+	totalSetLatency time.Duration
+	
+}
+
+func NewMetricsMiddleware(inner Storer) *MetricsMiddleware{
+	return &MetricsMiddleware{inner:inner}
+}
+
+func (m *MetricsMiddleware) Set(key, value string ) error{
+	start:=time.Now()
+	m.setCalls++
+	err:=m.inner.Set(key, value)
+
+	timeSince:=time.Since(start)
+	m.totalSetLatency+=timeSince
+	return err
+}
+
+func (m *MetricsMiddleware) Get(key string ) (string, error){
+	start:=time.Now()
+	m.getCalls++
+	val,err:=m.inner.Get(key)
+	if err!=nil{
+		m.getmisses++
+	}
+	timeSince:=time.Since(start)
+	m.totalGetLatency+=timeSince
+	return val,err
+}
+
+func (m *MetricsMiddleware) Delete(key string){
+	m.deleteCalls++
+	m.inner.Delete(key)
+}
+
+func (m *MetricsMiddleware) Len()int{
+	got:=m.inner.Len()
+	m.lenCalls++
+	return got
+}
+
+func (m *MetricsMiddleware) Keys()[]string{
+	got:=m.inner.Keys()
+	m.keyCalls++
+	return got
+}
+
+func (m *MetricsMiddleware) Report(){
+	fmt.Printf("GetCalls: %d, GetMisses: %d\nSetCalls: %d\nDeleteCalls:%d\nLenCalls:%d\nKeyCalls: %d\n", m.getCalls, m.getmisses, m.setCalls, m.deleteCalls, m.lenCalls, m.keyCalls)
+	if m.getCalls>0{
+		avg:=m.totalGetLatency/time.Duration(m.getCalls)
+		fmt.Printf("Average Get Latency: %v\n", avg)
+	}
+	if m.setCalls>0{
+		avg:=m.totalSetLatency/time.Duration(m.setCalls)
+		fmt.Printf("Average Set Latency: %v\n", avg)
+	}
+}
