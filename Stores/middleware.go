@@ -1,17 +1,16 @@
-package main
+package store
 
 import (
 	"log"
 	"os"
-	store "github.com/Ayaan00139/miniredis/Stores"
 )
 
 type Logger struct{
-	inner store.Storer
+	inner Storer
 	logger *log.Logger
 }
 
-func LoggingMiddleware(inner store.Storer) *Logger{
+func LoggingMiddleware(inner Storer) *Logger{
 	return &Logger{
 		inner: inner, 
 		logger: log.New(os.Stdout, "[log]", log.Ltime|log.Lmicroseconds),
@@ -31,7 +30,7 @@ func (l *Logger) Get(key string ) (string, error){
 	}else{
 		l.logger.Printf("Get %v successful, value: %v",key, val )
 	}
-	return val, nil
+	return val, err
 }
 
 func (l *Logger) Delete(key string){

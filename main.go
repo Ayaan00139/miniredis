@@ -3,46 +3,40 @@ package main
 import (
 	"encoding/base64"
 	"fmt"
-	"log"
 	"time"
 
 	store "github.com/Ayaan00139/miniredis/Stores"
 	"github.com/Ayaan00139/miniredis/Stores/kv-store"
-	ttl "github.com/Ayaan00139/miniredis/Stores/ttl-store"
+	ttlstore "github.com/Ayaan00139/miniredis/Stores/ttl-store"
 )
 
 func main(){
-	keyValueStore:=kvstore.NewStore(20)
-	kvLogger:=LoggingMiddleware(keyValueStore)
-	kvMetrics:=store.NewMetricsMiddleware(kvLogger)
+	kvStore:=NewStore(20)
+	TtlStore:=NewStore(time.Millisecond)
 
-	encrypted, err:=SetKeyWithEncryption(kvMetrics, "a", "Encrypted Message")
-	if err!=nil{
-		log.Println(err)
-		return
-	}
-	fmt.Println(encrypted)
-	fmt.Println(kvMetrics.Keys())
+	kvStore.Set("a", "Ayaan")
+	TtlStore.Set("b", "Bathinda")
 
-	ttlstore:=ttl.NewTTLStore(time.Millisecond)
-	ttlLogger:=LoggingMiddleware(ttlstore)
-	ttlmetrics:=store.NewMetricsMiddleware(ttlLogger)
-	_, err=SetKeyWithEncryption(ttlmetrics, "a", "Encrypted Message")
-	if err!=nil{
-		log.Println(err)
-		return
-	}
-	// fmt.Println(encrypted)
-	fmt.Println(ttlmetrics.Keys())
-
-	time.Sleep(time.Second)
-	_,err=ttlmetrics.Get("a")
-	if err!=nil{
-		log.Println(err)
-		return
-	}
-	ttlmetrics.Report()
+	time.Sleep(2*time.Millisecond)
+	fmt.Println(kvStore.Get("a"))
+	fmt.Println(kvStore.Get("b"))
+	fmt.Println(TtlStore.Get("a"))
+	
+	kvStore.Report()
+	TtlStore.Report()
 }
+
+func NewStore[V time.Duration | int](arg V) *store.MetricsMiddleware {
+	switch v := any(arg).(type) {
+    case time.Duration:
+        return store.NewMetricsMiddleware(store.LoggingMiddleware(ttlstore.NewTTLStore(v)))
+    case int:
+       return store.NewMetricsMiddleware(store.LoggingMiddleware(kvstore.NewStore(v)))
+	default:
+		return nil
+	}
+}
+
 
 func SetKeyWithEncryption(store store.Storer, key, value string) (string, error){
 	encoded:=base64.StdEncoding.EncodeToString([]byte(value))
