@@ -12,6 +12,4 @@ type Storer interface{
 	Keys() []string 
 	Delete(key string)
 	Len() int
-	Rename(oldKey, newKey string)
-	Pop(key string) (string, bool)
 }

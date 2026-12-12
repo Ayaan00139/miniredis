@@ -2,7 +2,9 @@ package ttlstore
 
 import (
 	"fmt"
+	"sort"
 	"time"
+	Errors "github.com/Ayaan00139/miniredis/Stores"
 )
 
 type TTLStore struct{
@@ -27,7 +29,7 @@ func NewTTLStore(ttl time.Duration) *TTLStore{
 func (t *TTLStore) Set(key, value string) error {
 
 	if key==""{
-		return ErrEmptyKey
+		return Errors.ErrEmptyKey
 	}
 
 	t.data[key]=ttlEntry{
@@ -40,7 +42,7 @@ func (t *TTLStore) Set(key, value string) error {
 
 func (t *TTLStore) Get(key string) (string, error){
 	if key==""{
-		return "",ErrEmptyKey
+		return "",Errors.ErrEmptyKey
 	}
 
 	entry,ok:=t.data[key]
@@ -49,6 +51,19 @@ func (t *TTLStore) Get(key string) (string, error){
 		return "",fmt.Errorf("key %s does not exists",key)
 	}
 	return entry.value, nil
+}
+
+func (t *TTLStore) Keys() []string {
+	
+	
+	keys:=make([]string, 0, len(t.data))
+	for key:=range t.data{
+		keys=append(keys, key)
+	}
+
+	sort.Strings(keys)
+	return keys
+	
 }
 
 func(t *TTLStore) Delete(key string){

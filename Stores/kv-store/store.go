@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"log"
 	"sort"
+	Errors "github.com/Ayaan00139/miniredis/Stores"
 )
 
 type Store struct{
@@ -34,25 +35,25 @@ func (s *Store) Keys() []string {
 
 func (s *Store) Get(key string) (string, error){
 	if key==""{
-		return "",ErrEmptyKey
+		return "",Errors.ErrEmptyKey
 	}
 
 	value,ok:=s.data[key]
 	if !ok{
-		return "", ErrKeyDoesNotExit
+		return "", Errors.ErrKeyDoesNotExit
 	}
 	return value,nil
 }
 
 func (s *Store) Set(key,value string)error{
 	if key==""{
-		return ErrEmptyKey
+		return Errors.ErrEmptyKey
 	}
 
 	_,exist:=s.data[key]
 
 	if s.maxSize>0 && len(s.data)>=s.maxSize && !exist{
-		return fmt.Errorf("Set(%v): %w", key, ErrMaxLimitReached)
+		return fmt.Errorf("Set(%v): %w", key, Errors.ErrMaxLimitReached)
 	}
 
 

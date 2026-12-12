@@ -5,6 +5,7 @@ import (
 	"log"
 	"reflect"
 	"testing"
+	Errors "github.com/Ayaan00139/miniredis/Stores"
 )
 
 func TestKeys_ReturnsAllKeysSorted(t *testing.T) {
@@ -32,7 +33,7 @@ func TestKeys_EmptyStore(t *testing.T) {
 func TestSetGet_EmptyKeys(t *testing.T) {
 	store := NewStore(0)
 	_,err:=store.Get("")
-	if !errors.Is(err,ErrEmptyKey){
+	if !errors.Is(err,Errors.ErrEmptyKey){
 		t.Errorf("Get(\"\") Failed")
 	}
 } 
@@ -40,25 +41,25 @@ func TestSet_MaxLength(t *testing.T) {
 	store := NewStore(2)
 	err:=store.Set("a","1")
 	if err!=nil{
-		if errors.Is(err,ErrMaxLimitReached){
+		if errors.Is(err,Errors.ErrMaxLimitReached){
 			log.Println(err)
 		}
 	}
 	err=store.Set("b","2")
 	if err!=nil{
-		if errors.Is(err,ErrMaxLimitReached){
+		if errors.Is(err,Errors.ErrMaxLimitReached){
 			log.Println(err)
 		}
 	}
 	err=store.Set("a","4")
 	if err!=nil{
-		if errors.Is(err,ErrMaxLimitReached){
+		if errors.Is(err,Errors.ErrMaxLimitReached){
 			log.Println(err)
 		}
 	}
 	err=store.Set("a","4")
 	if err!=nil{
-		if errors.Is(err,ErrMaxLimitReached){
+		if errors.Is(err,Errors.ErrMaxLimitReached){
 			log.Println(err)
 		}
 	}

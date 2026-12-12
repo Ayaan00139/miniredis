@@ -4,24 +4,43 @@ import (
 	"encoding/base64"
 	"fmt"
 	"log"
-	"Ayaan00139/Stores/kv-store"
+	"time"
+
+	store "github.com/Ayaan00139/miniredis/Stores"
+	"github.com/Ayaan00139/miniredis/Stores/kv-store"
+	ttl "github.com/Ayaan00139/miniredis/Stores/ttl-store"
 )
 
 type Storer interface{
-	Store
-	TTLStore
+	
 }
 
 func main(){
-	keyValueStore:=NewStore(20)
+	keyValueStore:=kvstore.NewStore(20)
 
-	encrypted, err:=SetKeyWithEncryption(*keyValueStore, "a", "Encrypted Message")
+	encrypted, err:=SetKeyWithEncryption(keyValueStore, "a", "Encrypted Message")
 	if err!=nil{
 		log.Println(err)
 		return
 	}
 	fmt.Println(encrypted)
 	fmt.Println(keyValueStore.Keys())
+
+	TtlStore:=ttl.NewTTLStore(time.Millisecond)
+	encrypted, err=SetKeyWithEncryption(TtlStore, "a", "Encrypted Message")
+	if err!=nil{
+		log.Println(err)
+		return
+	}
+	fmt.Println(encrypted)
+	fmt.Println(keyValueStore.Keys())
+
+	time.Sleep(time.Second)
+	_,err=TtlStore.Get("a")
+	if err!=nil{
+		log.Println(err)
+		return
+	}
 }
 
 func SetKeyWithEncryption(store store.Storer, key, value string) (string, error){
