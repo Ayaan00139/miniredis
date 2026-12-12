@@ -1,15 +1,10 @@
-package main
+package kvstore
 
 import (
-	"errors"
 	"fmt"
 	"log"
 	"sort"
 )
-
-var ErrKeyDoesNotExit=errors.New("key does not exist")
-var ErrEmptyKey=errors.New("Key Is Mandatory")
-var ErrMaxLimitReached=errors.New("Max Limit Reached")
 
 type Store struct{
 	data map[string]string
@@ -28,7 +23,7 @@ func (s *Store) Keys() []string {
 	
 	
 	keys:=make([]string, 0, len(s.data))
-	for key, _:=range s.data{
+	for key:=range s.data{
 		keys=append(keys, key)
 	}
 

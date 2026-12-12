@@ -1,36 +1,33 @@
 package main
 
 import (
-	"errors"
+	"encoding/base64"
 	"fmt"
 	"log"
+	"Ayaan00139/Stores/kv-store"
 )
 
+type Storer interface{
+	Store
+	TTLStore
+}
+
 func main(){
-	s:=NewStore(2)
+	keyValueStore:=NewStore(20)
 
-	_=s.Set("key1","value1")
-	_=s.Set("key2","value2")
-	err:=s.Set("key1","value3")
+	encrypted, err:=SetKeyWithEncryption(*keyValueStore, "a", "Encrypted Message")
 	if err!=nil{
-		if errors.Is(err,ErrMaxLimitReached){
-			log.Println(err)
-		}
+		log.Println(err)
+		return
 	}
-	err=s.Set("key4","value5")
-	if err!=nil{
-		if errors.Is(err,ErrMaxLimitReached){
-			log.Println(err)
-		}
-	}
+	fmt.Println(encrypted)
+	fmt.Println(keyValueStore.Keys())
+}
 
-	value, err:=s.Get("key1")
-	if err!=nil{
-		if errors.Is(err, ErrKeyDoesNotExit){
-			log.Println(err)
-		}
-		fmt.Println(err)
+func SetKeyWithEncryption(store store.Storer, key, value string) (string, error){
+	encoded:=base64.StdEncoding.EncodeToString([]byte(value))
+	if err:=store.Set(key,encoded); err!=nil{
+		return "",err
 	}
-	val:=s.Keys()
-	fmt.Println(val,value)
+	return store.Get(key)
 }
