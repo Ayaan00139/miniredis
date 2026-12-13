@@ -26,6 +26,7 @@ func main(){
 	TtlStore.Report()
 }
 
+// this func creates a new store accordin to the arg passed and adds logging and metrics middleware in b/w toom
 func NewStore[V time.Duration | int](arg V) *store.MetricsMiddleware {
 	switch v := any(arg).(type) {
     case time.Duration:
