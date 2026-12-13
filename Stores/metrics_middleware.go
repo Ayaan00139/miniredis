@@ -13,7 +13,7 @@ type MetricsMiddleware struct{
 	deleteCalls int
 	lenCalls 	int
 	keyCalls 	int
-
+	incrCalls 	int
 	getmisses 	int
 
 	totalGetLatency time.Duration
@@ -64,8 +64,17 @@ func (m *MetricsMiddleware) Keys()[]string{
 	return got
 }
 
+func (m *MetricsMiddleware) Incr(key string) (int, error){
+	m.incrCalls++
+	got, err:=m.inner.Incr(key)
+	if err!=nil{
+		return 0, err
+	}
+	return got, nil
+}
+
 func (m *MetricsMiddleware) Report(){
-	fmt.Printf("GetCalls: %d, GetMisses: %d\nSetCalls: %d\nDeleteCalls:%d\nLenCalls:%d\nKeyCalls: %d\n", m.getCalls, m.getmisses, m.setCalls, m.deleteCalls, m.lenCalls, m.keyCalls)
+	fmt.Printf("GetCalls: %d, GetMisses: %d\nSetCalls: %d\nDeleteCalls:%d\nLenCalls:%d\nKeyCalls: %d\nIncrCalls:%d\n", m.getCalls, m.getmisses, m.setCalls, m.deleteCalls, m.lenCalls, m.keyCalls, m.incrCalls)
 	if m.getCalls>0{
 		avg:=m.totalGetLatency/time.Duration(m.getCalls)
 		fmt.Printf("Average Get Latency: %v\n", avg)

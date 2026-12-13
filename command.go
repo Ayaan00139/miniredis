@@ -12,9 +12,7 @@ func dispatch(s store.Storer, c Command) {
 	switch c.Op{
 	case "SET":
 		s.Set(c.Key, c.Value)
-
 	case "GET":
-		s.Get(c.Key)
+		s.Get(c.Key)	
 	}
-	
 }

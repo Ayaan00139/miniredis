@@ -5,6 +5,7 @@ import (
 	"sort"
 	"time"
 	Errors "github.com/Ayaan00139/miniredis/Stores"
+	"strconv"
 )
 
 type TTLStore struct{
@@ -72,4 +73,28 @@ func(t *TTLStore) Delete(key string){
 
 func (t *TTLStore) Len() int{
 	return len(t.data)
+}
+
+func (t *TTLStore) Incr(key string) (int, error) {
+	if key==""{
+		return 0, Errors.ErrEmptyKey
+	}
+	if _, ok:=t.data[key]; !ok{
+		temp:=t.data[key]
+		temp.value="0"
+		temp.expiresAt=time.Now().Add(15*time.Minute)
+		t.data[key]=temp
+	}
+	value, err:=strconv.Atoi(t.data[key].value)
+	if err!=nil{
+		return 0, fmt.Errorf("INCR: %q: %w ", key, err)
+	}
+	value++
+	temp:=t.data[key]
+	if time.Now().After(temp.expiresAt){
+		return 0, fmt.Errorf("INCR: %q: Key Is Expired...", key)
+	}
+	temp.value=strconv.Itoa(value)
+	t.data[key]=temp
+	return value, nil
 }

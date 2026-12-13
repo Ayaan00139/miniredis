@@ -12,21 +12,25 @@ import (
 
 func main(){
 	kvStore:=NewStore(20)
-	TtlStore:=NewStore(time.Millisecond)
+	// TtlStore:=NewStore(time.Millisecond)
 
 	kvStore.Set("a", "Ayaan")
-	TtlStore.Set("b", "Bathinda")
-
-	time.Sleep(2*time.Millisecond)
-	fmt.Println(kvStore.Get("a"))
+	kvStore.Set("b", "0")
+	for i:=0;i<1000;i++{
+		go kvStore.Incr("b")
+	}
 	fmt.Println(kvStore.Get("b"))
-	fmt.Println(TtlStore.Get("a"))
+	// TtlStore.Set("b", "Bathinda")
+
+	// time.Sleep(2*time.Millisecond)
+	// fmt.Println(kvStore.Get("a"))
+	// fmt.Println(kvStore.Get("b"))
+	// fmt.Println(TtlStore.Get("a"))
 	
 	kvStore.Report()
-	TtlStore.Report()
+	// TtlStore.Report()
 }
 
-// this func creates a new store accordin to the arg passed and adds logging and metrics middleware in b/w toom
 func NewStore[V time.Duration | int](arg V) *store.MetricsMiddleware {
 	switch v := any(arg).(type) {
     case time.Duration:

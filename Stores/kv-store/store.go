@@ -4,7 +4,10 @@ import (
 	"fmt"
 	"log"
 	"sort"
+	"strconv"
+
 	Errors "github.com/Ayaan00139/miniredis/Stores"
+	store "github.com/Ayaan00139/miniredis/Stores"
 )
 
 type Store struct{
@@ -96,4 +99,20 @@ func (s *Store) Pop(key string) (string, bool) {
 		return "", false
 	}
 	return val, true
+}
+
+func (s *Store) Incr(key string) (int, error) {
+	if key==""{
+		return 0, store.ErrEmptyKey
+	}
+	if _, ok:=s.data[key]; !ok{
+		s.data[key]="0"
+	}
+	value, err:=strconv.Atoi((s.data[key]))
+	if err!=nil{
+		return 0, fmt.Errorf("INCR: %q: %w ", key, err)
+	}
+	value++
+	s.data[key]=strconv.Itoa(value)
+	return value, nil
 }

@@ -47,3 +47,11 @@ func (l *Logger) Keys()[]string{
 	l.logger.Printf("Keys : %v", got)
 	return got
 }
+func (l *Logger) Incr(key string) (int, error){
+	got, err:=l.inner.Incr(key)
+	if err!=nil{
+		return 0, err
+	}
+	l.logger.Printf("INCR : %v to:", got)
+	return got, nil
+}
