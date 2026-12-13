@@ -92,10 +92,10 @@ func (t *TTLStore) Incr(key string) (int, error) {
 	if key==""{
 		return 0, Errors.ErrEmptyKey
 	}
-	if _, ok:=t.data[key]; !ok{
-		temp:=t.data[key]
+	temp:=t.data[key]
+	if _, ok:=t.data[key]; !ok || time.Now().After(temp.expiresAt){
 		temp.value="0"
-		temp.expiresAt=time.Now().Add(15*time.Minute)
+		temp.expiresAt=time.Now().Add(t.ttl)
 		t.data[key]=temp
 	}
 	value, err:=strconv.Atoi(t.data[key].value)
@@ -103,11 +103,8 @@ func (t *TTLStore) Incr(key string) (int, error) {
 		return 0, fmt.Errorf("INCR: %q: %w ", key, err)
 	}
 	value++
-	temp:=t.data[key]
-	if time.Now().After(temp.expiresAt){
-		return 0, fmt.Errorf("INCR: %q: Key Is Expired...", key)
-	}
-	temp.value=strconv.Itoa(value)
-	t.data[key]=temp
+	temp2:=t.data[key]
+	temp2.value=strconv.Itoa(value)
+	t.data[key]=temp2
 	return value, nil
 }
