@@ -1,6 +1,10 @@
 package main
 
-import "github.com/Ayaan00139/miniredis/Stores"
+import (
+	"strings"
+
+	"github.com/Ayaan00139/miniredis/Stores"
+)
 
 type Command struct{
 	Op 		string
@@ -9,7 +13,7 @@ type Command struct{
 }
 
 func dispatch(s store.Storer, c Command) {
-	switch c.Op{
+	switch strings.ToUpper(c.Op){
 	case "SET":
 		s.Set(c.Key, c.Value)
 	case "GET":

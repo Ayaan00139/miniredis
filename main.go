@@ -9,15 +9,22 @@ import (
 	ttlstore "github.com/Ayaan00139/miniredis/Stores/ttl-store"
 )
 
+//Get time: 2.079607361s before RW lock
+//Get time:2.015039168s after RW lock
+
 func main(){
 	kvStore:=NewStore(20)
 	// TtlStore:=NewStore(time.Millisecond)
 
 	kvStore.Set("a", "Ayaan")
 	kvStore.Set("b", "0")
-	for i:=0;i<1000;i++{
-		go kvStore.Incr("b")
+	start:=time.Now()
+	cmd:=make([]Command, 100000)
+	for i:=range cmd{
+		cmd[i]=Command{Op:"Get", Key:"b"}
+		dispatch(kvStore, cmd[i])
 	}
+	fmt.Println(time.Since(start))
 	fmt.Println(kvStore.Get("b"))
 	// TtlStore.Set("b", "Bathinda")
 
@@ -26,16 +33,16 @@ func main(){
 	// fmt.Println(kvStore.Get("b"))
 	// fmt.Println(TtlStore.Get("a"))
 	
-	kvStore.Report()
+	// kvStore.Report()
 	// TtlStore.Report()
 }
 
-func NewStore[V time.Duration | int](arg V) *store.MetricsMiddleware {
+func NewStore[V time.Duration | int](arg V) store.Storer {
 	switch v := any(arg).(type) {
     case time.Duration:
         return store.NewMetricsMiddleware(store.LoggingMiddleware(ttlstore.NewTTLStore(v)))
     case int:
-       return store.NewMetricsMiddleware(store.LoggingMiddleware(kvstore.NewStore(v)))
+       return kvstore.NewStore(v)
 	default:
 		return nil
 	}

@@ -11,7 +11,7 @@ import (
 )
 
 type Store struct{
-	mu sync.Mutex
+	mu sync.RWMutex
 	data map[string]string
 	maxSize int // 0 = unlimited
 }
@@ -24,8 +24,8 @@ func NewStore(maxSize int) *Store{
 }
 
 func (s *Store) Clone() *Store{
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	s.mu.RLock()
+	defer s.mu.RUnlock()
 	
 	cp:=&Store{
 		data: make(map[string]string, len(s.data)),
@@ -40,8 +40,8 @@ func (s *Store) Clone() *Store{
 
 // returns every key we have, sorted alphabetically
 func (s *Store) Keys() []string {
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	s.mu.RLock()
+	defer s.mu.RUnlock()
 	
 	keys:=make([]string, 0, len(s.data))
 	for key:=range s.data{
@@ -54,8 +54,8 @@ func (s *Store) Keys() []string {
 }
 
 func (s *Store) Get(key string) (string, error){
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	s.mu.RLock()
+	defer s.mu.RUnlock()
 	if key==""{
 		return "",Errors.ErrEmptyKey
 	}
@@ -92,8 +92,8 @@ func (s *Store) Delete(key string){
 }
 
 func (s *Store) Len() int{
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	s.mu.RLock()
+	defer s.mu.RUnlock()
 	return len(s.data)
 }
 

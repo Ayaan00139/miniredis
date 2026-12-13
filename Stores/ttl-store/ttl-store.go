@@ -11,7 +11,7 @@ import (
 )
 
 type TTLStore struct{
-	mu sync.Mutex
+	mu sync.RWMutex
 	data map[string]ttlEntry
 	ttl time.Duration
 }
@@ -46,8 +46,8 @@ func (t *TTLStore) Set(key, value string) error {
 }
 
 func (t *TTLStore) Get(key string) (string, error){
-	t.mu.Lock()
-	defer t.mu.Unlock()
+	t.mu.RLock()
+	defer t.mu.RUnlock()
 	if key==""{
 		return "",Errors.ErrEmptyKey
 	}
@@ -61,8 +61,8 @@ func (t *TTLStore) Get(key string) (string, error){
 }
 
 func (t *TTLStore) Keys() []string {
-	t.mu.Lock()
-	defer t.mu.Unlock()
+	t.mu.RLock()
+	defer t.mu.RUnlock()
 	
 	keys:=make([]string, 0, len(t.data))
 	for key:=range t.data{
@@ -81,8 +81,8 @@ func(t *TTLStore) Delete(key string){
 }
 
 func (t *TTLStore) Len() int{
-	t.mu.Lock()
-	defer t.mu.Unlock()
+	t.mu.RLock()
+	defer t.mu.RUnlock()
 	return len(t.data)
 }
 
