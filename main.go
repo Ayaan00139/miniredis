@@ -42,7 +42,7 @@ func NewStore[V time.Duration | int](arg V) store.Storer {
     case time.Duration:
         return store.NewMetricsMiddleware(store.LoggingMiddleware(ttlstore.NewTTLStore(v)))
     case int:
-       return kvstore.NewStore(v)
+       return store.NewMetricsMiddleware(store.LoggingMiddleware(kvstore.NewStore(v)))
 	default:
 		return nil
 	}

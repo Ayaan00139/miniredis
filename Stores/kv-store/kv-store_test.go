@@ -4,6 +4,7 @@ import (
 	"errors"
 	"log"
 	"reflect"
+	"sync"
 	"testing"
 	Errors "github.com/Ayaan00139/miniredis/Stores"
 )
@@ -122,5 +123,49 @@ func TestDelete(t *testing.T) {
 				t.Errorf("after Delete(%q): key still present", tc.deleteKey)
 			}
 		})
+	}
+}
+
+func TestIncr(t *testing.T) {
+	s := NewStore(10)
+
+	val, err := s.Incr("views")
+	if err != nil || val != 1 {
+		t.Fatalf("expected 1, got %d (err: %v)", val, err)
+	}
+
+	val, err = s.Incr("views")
+	if err != nil || val != 2 {
+		t.Fatalf("expected 2, got %d (err: %v)", val, err)
+	}
+
+	s.Set("name", "Ayaan")
+	if _, err := s.Incr("name"); err == nil {
+		t.Fatal("expected error for non-integer value, got nil")
+	}
+
+	if _, err := s.Incr(""); err == nil {
+		t.Fatal("expected error for empty key, got nil")
+	}
+}
+
+func TestIncrConcurrent(t *testing.T) {
+	s := NewStore(10)
+
+	var wg sync.WaitGroup
+	for range 1000 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			if _, err := s.Incr("views"); err != nil {
+				t.Errorf("unexpected error: %v", err)
+			}
+		}()
+	}
+	wg.Wait()
+
+	got, err := s.Get("views")
+	if err != nil || got != "1000" {
+		t.Fatalf("expected 1000, got %q (err: %v)", got, err)
 	}
 }
