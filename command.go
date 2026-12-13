@@ -13,6 +13,8 @@ func dispatch(s store.Storer, c Command) {
 	case "SET":
 		s.Set(c.Key, c.Value)
 	case "GET":
-		s.Get(c.Key)	
+		s.Get(c.Key)
+	case "INCR":
+		s.Incr(c.Key)	
 	}
 }

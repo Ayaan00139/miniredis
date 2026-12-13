@@ -2,10 +2,12 @@ package store
 
 import (
 	"fmt"
+	"sync"
 	"time"
 )
 
 type MetricsMiddleware struct{
+	mu sync.Mutex
 
 	inner 		Storer
 	getCalls 	int
@@ -26,6 +28,8 @@ func NewMetricsMiddleware(inner Storer) *MetricsMiddleware{
 }
 
 func (m *MetricsMiddleware) Set(key, value string ) error{
+	m.mu.Lock()
+	defer m.mu.Unlock()
 	start:=time.Now()
 	m.setCalls++
 	err:=m.inner.Set(key, value)
@@ -36,6 +40,8 @@ func (m *MetricsMiddleware) Set(key, value string ) error{
 }
 
 func (m *MetricsMiddleware) Get(key string ) (string, error){
+	m.mu.Lock()
+	defer m.mu.Unlock()
 	start:=time.Now()
 	m.getCalls++
 	val,err:=m.inner.Get(key)
@@ -48,23 +54,31 @@ func (m *MetricsMiddleware) Get(key string ) (string, error){
 }
 
 func (m *MetricsMiddleware) Delete(key string){
+	m.mu.Lock()
+	defer m.mu.Unlock()
 	m.deleteCalls++
 	m.inner.Delete(key)
 }
 
 func (m *MetricsMiddleware) Len()int{
+	m.mu.Lock()
+	defer m.mu.Unlock()
 	got:=m.inner.Len()
 	m.lenCalls++
 	return got
 }
 
 func (m *MetricsMiddleware) Keys()[]string{
+	m.mu.Lock()
+	defer m.mu.Unlock()
 	got:=m.inner.Keys()
 	m.keyCalls++
 	return got
 }
 
 func (m *MetricsMiddleware) Incr(key string) (int, error){
+	m.mu.Lock()
+	defer m.mu.Unlock()
 	m.incrCalls++
 	got, err:=m.inner.Incr(key)
 	if err!=nil{

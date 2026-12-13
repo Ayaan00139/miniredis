@@ -3,12 +3,15 @@ package ttlstore
 import (
 	"fmt"
 	"sort"
-	"time"
-	Errors "github.com/Ayaan00139/miniredis/Stores"
 	"strconv"
+	"sync"
+	"time"
+
+	Errors "github.com/Ayaan00139/miniredis/Stores"
 )
 
 type TTLStore struct{
+	mu sync.Mutex
 	data map[string]ttlEntry
 	ttl time.Duration
 }
@@ -28,7 +31,8 @@ func NewTTLStore(ttl time.Duration) *TTLStore{
 
 // returns every key we have, sorted alphabetically
 func (t *TTLStore) Set(key, value string) error {
-
+	t.mu.Lock()
+	defer t.mu.Unlock()
 	if key==""{
 		return Errors.ErrEmptyKey
 	}
@@ -42,6 +46,8 @@ func (t *TTLStore) Set(key, value string) error {
 }
 
 func (t *TTLStore) Get(key string) (string, error){
+	t.mu.Lock()
+	defer t.mu.Unlock()
 	if key==""{
 		return "",Errors.ErrEmptyKey
 	}
@@ -55,7 +61,8 @@ func (t *TTLStore) Get(key string) (string, error){
 }
 
 func (t *TTLStore) Keys() []string {
-	
+	t.mu.Lock()
+	defer t.mu.Unlock()
 	
 	keys:=make([]string, 0, len(t.data))
 	for key:=range t.data{
@@ -68,14 +75,20 @@ func (t *TTLStore) Keys() []string {
 }
 
 func(t *TTLStore) Delete(key string){
+	t.mu.Lock()
+	defer t.mu.Unlock()
 	delete(t.data,key)
 }
 
 func (t *TTLStore) Len() int{
+	t.mu.Lock()
+	defer t.mu.Unlock()
 	return len(t.data)
 }
 
 func (t *TTLStore) Incr(key string) (int, error) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
 	if key==""{
 		return 0, Errors.ErrEmptyKey
 	}

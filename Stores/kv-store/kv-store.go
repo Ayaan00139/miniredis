@@ -2,15 +2,16 @@ package kvstore
 
 import (
 	"fmt"
-	"log"
 	"sort"
 	"strconv"
+	"sync"
 
 	Errors "github.com/Ayaan00139/miniredis/Stores"
 	store "github.com/Ayaan00139/miniredis/Stores"
 )
 
 type Store struct{
+	mu sync.Mutex
 	data map[string]string
 	maxSize int // 0 = unlimited
 }
@@ -23,6 +24,9 @@ func NewStore(maxSize int) *Store{
 }
 
 func (s *Store) Clone() *Store{
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	
 	cp:=&Store{
 		data: make(map[string]string, len(s.data)),
 		maxSize: s.maxSize ,
@@ -36,7 +40,8 @@ func (s *Store) Clone() *Store{
 
 // returns every key we have, sorted alphabetically
 func (s *Store) Keys() []string {
-	
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	
 	keys:=make([]string, 0, len(s.data))
 	for key:=range s.data{
@@ -49,6 +54,8 @@ func (s *Store) Keys() []string {
 }
 
 func (s *Store) Get(key string) (string, error){
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	if key==""{
 		return "",Errors.ErrEmptyKey
 	}
@@ -61,6 +68,8 @@ func (s *Store) Get(key string) (string, error){
 }
 
 func (s *Store) Set(key,value string)error{
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	if key==""{
 		return Errors.ErrEmptyKey
 	}
@@ -77,34 +86,43 @@ func (s *Store) Set(key,value string)error{
 }
 
 func (s *Store) Delete(key string){
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	delete(s.data,key)
 }
 
 func (s *Store) Len() int{
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	return len(s.data)
 }
 
-func (s *Store) Rename(oldKey, newKey string) {
-	if _, ok:=s.data[oldKey]; !ok{
-		log.Printf("Value At Old Key Doesnt Exist")
-	}
-	s.data[newKey]=s.data[oldKey]
-	delete(s.data,oldKey)
-}
+// func (s *Store) Rename(oldKey, newKey string) {
+// 	s.mu.Lock()
+// 	defer s.mu.Unlock()
+// 	if _, ok:=s.data[oldKey]; !ok{
+// 		log.Printf("Value At Old Key Doesnt Exist")
+// 	}
+// 	s.data[newKey]=s.data[oldKey]
+// 	delete(s.data,oldKey)
+// }
 
-func (s *Store) Pop(key string) (string, bool) {
-	val,ok:=s.data[key]
-	defer delete(s.data,key)
-	if !ok{
-		return "", false
-	}
-	return val, true
-}
+// func (s *Store) Pop(key string) (string, bool) {
+// 	val,ok:=s.data[key]
+// 	defer delete(s.data,key)
+// 	if !ok{
+// 		return "", false
+// 	}
+// 	return val, true
+// }
 
 func (s *Store) Incr(key string) (int, error) {
+
 	if key==""{
 		return 0, store.ErrEmptyKey
 	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	if _, ok:=s.data[key]; !ok{
 		s.data[key]="0"
 	}

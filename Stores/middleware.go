@@ -52,6 +52,6 @@ func (l *Logger) Incr(key string) (int, error){
 	if err!=nil{
 		return 0, err
 	}
-	l.logger.Printf("INCR : %v to:", got)
+	l.logger.Printf("INCR : %v to:%d", key, got)
 	return got, nil
 }
