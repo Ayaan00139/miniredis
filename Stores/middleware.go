@@ -3,23 +3,24 @@ package store
 import (
 	"log"
 	"os"
+	"time"
 )
 
 type Logger struct{
-	inner Storer
+	inner Methods
 	logger *log.Logger
 }
 
-func LoggingMiddleware(inner Storer) *Logger{
+func LoggingMiddleware(inner Methods) *Logger{
 	return &Logger{
 		inner: inner, 
 		logger: log.New(os.Stdout, "[log]", log.Ltime|log.Lmicroseconds),
 	}
 }
 
-func (l *Logger) Set(key, value string ) error{
+func (l *Logger) Set(key, value string, ttl ...time.Duration ) error{
 	l.logger.Printf("Set Value For Key: %v", key)
-	return l.inner.Set(key, value)
+	return l.inner.Set(key, value, ttl...)
 }
 
 func (l *Logger) Get(key string ) (string, error){

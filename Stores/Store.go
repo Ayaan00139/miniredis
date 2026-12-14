@@ -1,4 +1,4 @@
-package ttlstore
+package store
 
 import (
 	"fmt"
@@ -6,14 +6,12 @@ import (
 	"strconv"
 	"sync"
 	"time"
-
-	Errors "github.com/Ayaan00139/miniredis/Stores"
 )
 
-type TTLStore struct{
+type Store struct{
 	mu sync.RWMutex
 	data map[string]ttlEntry
-	ttl time.Duration
+	maxLength int
 }
 
 type ttlEntry struct{
@@ -22,45 +20,58 @@ type ttlEntry struct{
 }
 
 
-func NewTTLStore(ttl time.Duration) *TTLStore{
-	return &TTLStore{
+func NewStore(length int) *Store{
+	return &Store{
 		data: make(map[string]ttlEntry),
-		ttl:ttl,
+		maxLength: length,
 	}
 }
 
-// returns every key we have, sorted alphabetically
-func (t *TTLStore) Set(key, value string) error {
+func (t *Store) Set(key, value string, ttl ...time.Duration) error {
 	t.mu.Lock()
 	defer t.mu.Unlock()
+
 	if key==""{
-		return Errors.ErrEmptyKey
+		return ErrEmptyKey
 	}
 
-	t.data[key]=ttlEntry{
-		value:value, 
-		expiresAt:time.Now().Add(t.ttl),
+	var d time.Duration
+	if len(ttl) > 0 {
+		d = ttl[0]
 	}
+
+	if d==0{
+		t.data[key]=ttlEntry{
+		value:value, 
+		expiresAt:time.Time{},
+		}
+	}else{
+		t.data[key]=ttlEntry{
+		value:value, 
+		expiresAt:time.Now().Add(d),
+		}
+	}
+
+	
 	return nil
 	
 }
 
-func (t *TTLStore) Get(key string) (string, error){
+func (t *Store) Get(key string) (string, error){
 	t.mu.RLock()
 	defer t.mu.RUnlock()
 	if key==""{
-		return "",Errors.ErrEmptyKey
+		return "",ErrEmptyKey
 	}
-
 	entry,ok:=t.data[key]
-	if !ok || time.Now().After(entry.expiresAt){
+	if !ok || (!entry.expiresAt.IsZero() && time.Now().After(entry.expiresAt)){
 		delete(t.data,key)
 		return "",fmt.Errorf("key %s does not exists",key)
 	}
 	return entry.value, nil
 }
 
-func (t *TTLStore) Keys() []string {
+func (t *Store) Keys() []string {
 	t.mu.RLock()
 	defer t.mu.RUnlock()
 	
@@ -74,28 +85,28 @@ func (t *TTLStore) Keys() []string {
 	
 }
 
-func(t *TTLStore) Delete(key string){
+func(t *Store) Delete(key string){
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	delete(t.data,key)
 }
 
-func (t *TTLStore) Len() int{
+func (t *Store) Len() int{
 	t.mu.RLock()
 	defer t.mu.RUnlock()
 	return len(t.data)
 }
 
-func (t *TTLStore) Incr(key string) (int, error) {
+func (t *Store) Incr(key string) (int, error) {
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	if key==""{
-		return 0, Errors.ErrEmptyKey
+		return 0,ErrEmptyKey
 	}
 	temp:=t.data[key]
-	if _, ok:=t.data[key]; !ok || time.Now().After(temp.expiresAt){
+	if _, ok:=t.data[key]; !ok || (!temp.expiresAt.IsZero() && time.Now().After(temp.expiresAt)){
 		temp.value="0"
-		temp.expiresAt=time.Now().Add(t.ttl)
+		temp.expiresAt=time.Time{}
 		t.data[key]=temp
 	}
 	value, err:=strconv.Atoi(t.data[key].value)

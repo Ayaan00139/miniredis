@@ -1,14 +1,17 @@
 package store
 
-import "errors"
+import (
+	"errors"
+	"time"
+)
 
 var ErrKeyDoesNotExit=errors.New("key does not exist")
 var ErrEmptyKey=errors.New("Key Is Mandatory")
 var ErrMaxLimitReached=errors.New("Max Limit Reached")
 
-type Storer interface{
+type Methods interface{
 	Get(key string) (string, error)
-	Set(key,value string)error
+	Set(key,value string, ttl ...time.Duration)error
 	Keys() []string 
 	Delete(key string)
 	Len() int

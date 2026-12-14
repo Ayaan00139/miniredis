@@ -9,7 +9,7 @@ import (
 type MetricsMiddleware struct{
 	mu sync.Mutex
 
-	inner 		Storer
+	inner 		Methods
 	getCalls 	int
 	setCalls 	int
 	deleteCalls int
@@ -23,16 +23,16 @@ type MetricsMiddleware struct{
 	
 }
 
-func NewMetricsMiddleware(inner Storer) *MetricsMiddleware{
+func NewMetricsMiddleware(inner Methods) *MetricsMiddleware{
 	return &MetricsMiddleware{inner:inner}
 }
 
-func (m *MetricsMiddleware) Set(key, value string ) error{
+func (m *MetricsMiddleware) Set(key, value string, ttl ...time.Duration ) error{
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	start:=time.Now()
 	m.setCalls++
-	err:=m.inner.Set(key, value)
+	err:=m.inner.Set(key, value, ttl...)
 
 	timeSince:=time.Since(start)
 	m.totalSetLatency+=timeSince

@@ -12,7 +12,7 @@ type Command struct{
 	Value 	string
 }
 
-func dispatch(s store.Storer, c Command) {
+func dispatch(s store.Methods, c Command) {
 	switch strings.ToUpper(c.Op){
 	case "SET":
 		s.Set(c.Key, c.Value)
