@@ -35,8 +35,4 @@ func SetKeyWithEncryption(store store.Methods, key, value string) (string, error
 		return "",err
 	}
 	return store.Get(key)
-	// format response
-	// return early on error
-	// todo
-	// wip
 }
