@@ -3,7 +3,6 @@ package main
 import (
 	"encoding/base64"
 	"fmt"
-	"time"
 	store "github.com/Ayaan00139/miniredis/Stores"
 )
 
@@ -11,23 +10,21 @@ import (
 //Get time:2.015039168s after RW lock
 
 func main(){
-	kvStore:=NewStore(20)
-	// TtlStore:=NewStore(time.Millisecond)
-
-	kvStore.Set("a", "Ayaan")
-	kvStore.Set("b", "0")
-	start:=time.Now()
-	cmd:=make([]Command, 100000)
-	for i:=range cmd{
-		cmd[i]=Command{Op:"Get", Key:"b"}
-		dispatch(kvStore, cmd[i])
+	Values:=NewStore(100000)
+	err:=ReadOnBoot(Values)
+	if err!=nil{
+		fmt.Println(err)
 	}
-	fmt.Println(time.Since(start))
-	fmt.Println(kvStore.Get("b"))
-
+	// cmd:=Command{Op:"SET", Key: "a", Value: "Ayaan"}
+	// value,_:=dispatch(Values,cmd)
+	// fmt.Println(value)
+	// cmd=Command{Op:"Get", Key: "a", Value:""}
+	// value,_=dispatch(Values,cmd)
+	// fmt.Println(value)
+	Values.Report()
 }
 
-func NewStore(length int) store.Methods {
+func NewStore(length int) *store.MetricsMiddleware {
 	return store.NewMetricsMiddleware(store.LoggingMiddleware(store.NewStore(length)))
 }
 
