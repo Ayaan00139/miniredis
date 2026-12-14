@@ -20,7 +20,7 @@ type ttlEntry struct{
 }
 
 
-func NewStore(length int) *Store{
+func BaseNewStore(length int) *Store{
 	return &Store{
 		data: make(map[string]ttlEntry),
 		maxLength: length,

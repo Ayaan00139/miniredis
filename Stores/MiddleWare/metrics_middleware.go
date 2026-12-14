@@ -1,15 +1,16 @@
-package store
+package middleware
 
 import (
 	"fmt"
 	"sync"
 	"time"
+	inter "github.com/Ayaan00139/miniredis/Stores/Store"
 )
 
 type MetricsMiddleware struct{
 	mu sync.Mutex
 
-	inner 		Methods
+	inner 		inter.Methods
 	getCalls 	int
 	setCalls 	int
 	deleteCalls int
@@ -23,7 +24,7 @@ type MetricsMiddleware struct{
 	
 }
 
-func NewMetricsMiddleware(inner Methods) *MetricsMiddleware{
+func NewMetricsMiddleware(inner inter.Methods) *MetricsMiddleware{
 	return &MetricsMiddleware{inner:inner}
 }
 

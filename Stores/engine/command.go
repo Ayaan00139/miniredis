@@ -1,4 +1,4 @@
-package main
+package engine
 
 import (
 	"bufio"
@@ -7,16 +7,18 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/Ayaan00139/miniredis/Stores"
+	middleware "github.com/Ayaan00139/miniredis/Stores/MiddleWare"
+	store "github.com/Ayaan00139/miniredis/Stores/Store"
 )
 
 type Command struct {
-	Op    string
-	Key   string
-	Value string
+	Op    	string
+	Key   	string
+	Value 	string
+	Ttl		int
 }
 
-func dispatch(s *store.MetricsMiddleware, c Command, replay ...bool) (any, error) {
+func dispatch(s *middleware.MetricsMiddleware, c Command, replay ...bool) (any, error) {
 	if len(replay) == 0 || !replay[0] {
 		f, err := os.OpenFile("appendonly.aof", os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0644)
 		if err != nil {
@@ -32,13 +34,19 @@ func dispatch(s *store.MetricsMiddleware, c Command, replay ...bool) (any, error
 		return s.Incr(c.Key)
 	case "DEL":
 		s.Delete(c.Key)
+	case "GET":
+		s.Get(c.Key)
+	case "LEN":
+		s.Len()
+	case "KEYS":
+		s.Keys()
 	default:
 		return "", nil
 	}
 	return "", nil
 }
 
-func ReadOnBoot(s *store.MetricsMiddleware) error {
+func ReadOnBoot(s *middleware.MetricsMiddleware) error {
 	f, err := os.Open("appendonly.aof")
 	if os.IsNotExist(err) {
 		return nil
@@ -76,4 +84,8 @@ func ReadOnBoot(s *store.MetricsMiddleware) error {
 	}
 
 	return nil
+}
+
+func NewStore(length int) *middleware.MetricsMiddleware {
+	return middleware.NewMetricsMiddleware(middleware.LoggingMiddleware(store.BaseNewStore(length)))
 }

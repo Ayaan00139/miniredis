@@ -5,11 +5,11 @@ import (
 	"testing"
 	"time"
 
-	store "github.com/Ayaan00139/miniredis/Stores"
+	engine "github.com/Ayaan00139/miniredis/Stores/engine"
 )
 
 func TestSetAndGet(t *testing.T) {
-	s := store.NewStore(10)
+	s := engine.NewStore(10)
 
 	if err := s.Set("a", "Ayaan"); err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -21,7 +21,7 @@ func TestSetAndGet(t *testing.T) {
 }
 
 func TestSetWithTTL(t *testing.T) {
-	s := store.NewStore(10)
+	s := engine.NewStore(10)
 
 	if err := s.Set("temp", "val", 40*time.Millisecond); err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -37,7 +37,7 @@ func TestSetWithTTL(t *testing.T) {
 }
 
 func TestDeleteLenKeys(t *testing.T) {
-	s := store.NewStore(10)
+	s := engine.NewStore(10)
 	s.Set("k1", "v1")
 	s.Set("k2", "v2")
 
@@ -55,7 +55,7 @@ func TestDeleteLenKeys(t *testing.T) {
 }
 
 func TestIncr(t *testing.T) {
-	s := store.NewStore(10)
+	s := engine.NewStore(10)
 
 	val, err := s.Incr("views")
 	if err != nil || val != 1 {
@@ -78,7 +78,7 @@ func TestIncr(t *testing.T) {
 }
 
 func TestIncrConcurrent(t *testing.T) {
-	s := store.NewStore(10)
+	s := engine.NewStore(10)
 
 	var wg sync.WaitGroup
 	for range 1000 {
