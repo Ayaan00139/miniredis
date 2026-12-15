@@ -2,10 +2,13 @@ package engine
 
 import (
 	"bufio"
+	"errors"
 	"fmt"
 	"os"
+	"strconv"
 	"strings"
 	"sync"
+	"time"
 
 	middleware "github.com/Ayaan00139/miniredis/Stores/MiddleWare"
 	store "github.com/Ayaan00139/miniredis/Stores/Store"
@@ -18,32 +21,38 @@ type Command struct {
 	Ttl		int
 }
 
-func dispatch(s *middleware.MetricsMiddleware, c Command, replay ...bool) (any, error) {
+func Dispatch(s *middleware.MetricsMiddleware, c Command, replay ...bool) (any, error) {
 	if len(replay) == 0 || !replay[0] {
 		f, err := os.OpenFile("appendonly.aof", os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0644)
 		if err != nil {
 			return "", err
 		}
-		_, err = fmt.Fprintf(f, "%s %s %s\n", c.Op, c.Key, c.Value)
+		if c.Ttl <= 0{
+			c.Ttl=0
+		}
+		if c.Op=="DEL" || c.Op=="SET" || c.Op=="INCR"{
+		_, err = fmt.Fprintf(f, "%s %s %s %d\n", c.Op, c.Key, c.Value, c.Ttl)
+		}
+
 		defer f.Close()
 	}
 	switch strings.ToUpper(c.Op) {
 	case "SET":
-		return "", s.Set(c.Key, c.Value)
+		return "", s.Set(c.Key, c.Value, time.Duration(c.Ttl) * time.Minute)
 	case "INCR":
 		return s.Incr(c.Key)
 	case "DEL":
 		s.Delete(c.Key)
+		return "Deleted Successfully", nil
 	case "GET":
-		s.Get(c.Key)
+		return s.Get(c.Key)
 	case "LEN":
-		s.Len()
+		return s.Len(),nil
 	case "KEYS":
-		s.Keys()
+		return s.Keys(),nil
 	default:
-		return "", nil
+		return "", errors.New("unknown command")
 	}
-	return "", nil
 }
 
 func ReadOnBoot(s *middleware.MetricsMiddleware) error {
@@ -65,8 +74,12 @@ func ReadOnBoot(s *middleware.MetricsMiddleware) error {
 		} else if count == 2 {
 			cmd := Command{Op: parts[0], Key: parts[1]}
 			cmds = append(cmds, cmd)
-		} else {
+		} else if count==3{
 			cmd := Command{Op: parts[0], Key: parts[1], Value: parts[2]}
+			cmds = append(cmds, cmd)
+		}else {
+			val, _:=strconv.Atoi(parts[3])
+			cmd := Command{Op: parts[0], Key: parts[1], Value: parts[2], Ttl: val}
 			cmds = append(cmds, cmd)
 		}
 	}
@@ -78,7 +91,7 @@ func ReadOnBoot(s *middleware.MetricsMiddleware) error {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			dispatch(s, cmd, true)
+			Dispatch(s, cmd, true)
 		}()
 		wg.Wait()
 	}

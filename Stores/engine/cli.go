@@ -25,16 +25,10 @@ func Cli(s *middleware.MetricsMiddleware, startSize int64) {
 		if strings.ToUpper(parts[0]) == "QUIT" {
 			return
 		}
-		if len(parts) < 2 {
-			fmt.Println("Wrong Input")
-			continue
-		}
-		if strings.ToUpper(parts[0]) == "SET" && len(parts) < 3 {
-			fmt.Println("SET requires 2 Arguments, Pass A Value Is Required")
-			continue
-		}
 		cmd := Command{}
-		if len(parts) == 2 {
+		if len(parts)==1 {
+			cmd=Command{Op: parts[0]}
+		}else if len(parts) == 2 {
 			cmd = Command{Op: parts[0], Key: parts[1]}
 		} else if len(parts) == 3 {
 			cmd = Command{Op: parts[0], Key: parts[1], Value: parts[2]}
@@ -43,6 +37,7 @@ func Cli(s *middleware.MetricsMiddleware, startSize int64) {
 				cmd = Command{Op: parts[0], Key: parts[1], Value: parts[2], Ttl: value}
 			} else {
 				fmt.Println("Wrong Time For TTl, Make Sure You Are Passing Integers For TTL")
+				continue
 			}
 		} else {
 			fmt.Println("Wrong Input")
@@ -51,13 +46,14 @@ func Cli(s *middleware.MetricsMiddleware, startSize int64) {
 		if scanner.Err() != nil {
 			fmt.Println(scanner.Err())
 		}
-		response, err := dispatch(s, cmd)
+		response, err := Dispatch(s, cmd)
 		if err != nil {
 			fmt.Println(err)
 		} else if response == "" {
 			fmt.Println("Request Successfull")
 		} else {
 			fmt.Println(response)
+			continue
 		}
 		continue
 	}

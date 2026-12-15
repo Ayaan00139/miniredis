@@ -2,25 +2,26 @@ package main
 
 import (
 	"encoding/base64"
+	"flag"
 	"fmt"
 	"os"
 	"os/signal"
 	"syscall"
-
+	// middleware "github.com/Ayaan00139/miniredis/Stores/MiddleWare"
 	store "github.com/Ayaan00139/miniredis/Stores/Store"
 	engine "github.com/Ayaan00139/miniredis/Stores/engine"
 )
 
 var startSize int64
+
 //Get time: 2.079607361s before RW lock
 //Get time:2.015039168s after RW lock
 
 func main() {
+	Values := engine.NewStore(100000)
 	if info, err := os.Stat("appendonly.aof"); err == nil {
 		startSize = info.Size()
 	} // before everything store the size of the append only file that exists
-
-	Values := engine.NewStore(100000)
 	err := engine.ReadOnBoot(Values)
 	if err != nil {
 		fmt.Println(err)
@@ -32,7 +33,15 @@ func main() {
 		engine.Save(startSize, nil)
 		os.Exit(0)
 	}()
-	engine.Cli(Values, startSize)
+
+	mode := flag.String("mode", "server", "run as 'server' or 'cli'")
+	flag.Parse()
+
+	if *mode == "cli" {
+		engine.Cli(Values, startSize)
+	} else{
+		engine.Tcp(Values)
+	}
 	Values.Report()
 }
 

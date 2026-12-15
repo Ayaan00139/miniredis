@@ -51,15 +51,12 @@ func (t *Store) Set(key, value string, ttl ...time.Duration) error {
 		expiresAt:time.Now().Add(d),
 		}
 	}
-
-	
 	return nil
-	
 }
 
 func (t *Store) Get(key string) (string, error){
-	t.mu.RLock()
-	defer t.mu.RUnlock()
+	t.mu.Lock()
+	defer t.mu.Unlock()
 	if key==""{
 		return "",ErrEmptyKey
 	}
