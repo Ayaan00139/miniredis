@@ -52,3 +52,4 @@ func SetKeyWithEncryption(store store.Methods, key, value string) (string, error
 	}
 	return store.Get(key)
 }
+
