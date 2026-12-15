@@ -35,6 +35,21 @@ func main() {
 	}()
 
 	mode := flag.String("mode", "server", "run as 'server' or 'cli'")
+	flag.Usage = func() {
+		fmt.Println("miniredis - lightweight Redis clone in Go")
+		fmt.Println("\nUsage:")
+		fmt.Println("  go run . -mode=server   Start TCP server on :6379 (default)")
+		fmt.Println("  go run . -mode=cli      Start interactive CLI")
+		fmt.Println("  go run . -h             Show this help message")
+		fmt.Println("\nCommands:")
+		fmt.Println("  SET <key> <value> [ttl_minutes]   Set a key (optional TTL in minutes)")
+		fmt.Println("  GET <key>                         Get a key's value")
+		fmt.Println("  INCR <key>                        Increment an integer key by 1")
+		fmt.Println("  DEL <key>                         Delete a key")
+		fmt.Println("  LEN                               Show total number of keys")
+		fmt.Println("  KEYS                              List all keys")
+		fmt.Println("  QUIT                              Exit CLI and choose whether to save")
+	}
 	flag.Parse()
 
 	if *mode == "cli" {
