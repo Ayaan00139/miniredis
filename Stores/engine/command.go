@@ -50,6 +50,9 @@ func Dispatch(s *middleware.MetricsMiddleware, c Command, replay ...bool) (any, 
 		return s.Len(),nil
 	case "KEYS":
 		return s.Keys(),nil
+	case "REPORT":
+		s.Report()
+		return "Report Printed", nil
 	default:
 		return "", errors.New("unknown command")
 	}
