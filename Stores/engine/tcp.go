@@ -33,8 +33,14 @@ func ReadRESP(r *bufio.Reader) ([]string, error) {
 			return nil, err
 		}
 		n, err := strconv.Atoi(strings.TrimSuffix(line, "\r\n"))
-		if err != nil || n == -1 {
-			return []string{""}, nil 
+		if err != nil {
+			return nil, err
+		}
+		if n == -1 {
+			return []string{""}, nil
+		}
+		if n < 0 {
+			return nil, fmt.Errorf("invalid bulk string length: %d", n)
 		}
 		buf := make([]byte, n+2)
 		if _, err := io.ReadFull(r, buf); err != nil {
@@ -48,8 +54,8 @@ func ReadRESP(r *bufio.Reader) ([]string, error) {
 			return nil, err
 		}
 		count, err := strconv.Atoi(strings.TrimSuffix(line, "\r\n"))
-		if err != nil || count == -1 {
-			return nil, err
+		if err != nil || count < 0 {
+			return nil, fmt.Errorf("invalid array length: %d", count)
 		}
 		items := make([]string, count)
 		for i := 0; i < count; i++ {

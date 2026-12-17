@@ -22,6 +22,7 @@ type Command struct {
 }
 
 func Dispatch(s *middleware.MetricsMiddleware, c Command, replay ...bool) (any, error) {
+	op := strings.ToUpper(c.Op)
 	if len(replay) == 0 || !replay[0] {
 		f, err := os.OpenFile("appendonly.aof", os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0644)
 		if err != nil {
@@ -30,13 +31,13 @@ func Dispatch(s *middleware.MetricsMiddleware, c Command, replay ...bool) (any, 
 		if c.Ttl <= 0{
 			c.Ttl=0
 		}
-		if c.Op=="DEL" || c.Op=="SET" || c.Op=="INCR"{
-		_, err = fmt.Fprintf(f, "%s %s %s %d\n", c.Op, c.Key, c.Value, c.Ttl)
+		if op=="DEL" || op=="SET" || op=="INCR"{
+		_, err = fmt.Fprintf(f, "%s %s %s %d\n", op, c.Key, c.Value, c.Ttl)
 		}
 
 		defer f.Close()
 	}
-	switch strings.ToUpper(c.Op) {
+	switch op {
 	case "SET":
 		return "", s.Set(c.Key, c.Value, time.Duration(c.Ttl) * time.Minute)
 	case "INCR":
@@ -81,8 +82,8 @@ func ReadOnBoot(s *middleware.MetricsMiddleware) error {
 			cmd := Command{Op: parts[0], Key: parts[1], Value: parts[2]}
 			cmds = append(cmds, cmd)
 		}else {
-			val, _:=strconv.Atoi(parts[3])
-			cmd := Command{Op: parts[0], Key: parts[1], Value: parts[2], Ttl: val}
+			val, _ := strconv.Atoi(parts[count-1])
+			cmd := Command{Op: parts[0], Key: parts[1], Value: strings.Join(parts[2:count-1], " "), Ttl: val}
 			cmds = append(cmds, cmd)
 		}
 	}
