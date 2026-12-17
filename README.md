@@ -2,6 +2,15 @@
 
 A lightweight Redis clone built from scratch in Go. It supports a concurrent TCP server (compatible with `redis-cli` using the RESP protocol), an interactive CLI, TTL expiration with background cleanup, AOF persistence, and metrics/logging middleware.
 
+---
+
+
+https://github.com/user-attachments/assets/87c4cc99-6f23-459a-a97e-d8685dd69e89
+
+
+---
+
+
 ## Features
 
 - **TCP Server + RESP Protocol:** Listens on `:6379` and handles multiple clients concurrently using goroutines. Works directly with `redis-cli`.
