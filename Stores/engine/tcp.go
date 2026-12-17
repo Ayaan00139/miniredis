@@ -39,7 +39,7 @@ func ReadRESP(r *bufio.Reader) ([]string, error) {
 		if n == -1 {
 			return []string{""}, nil
 		}
-		if n < 0 {
+		if n < 0 || n > 16*1024*1024 {
 			return nil, fmt.Errorf("invalid bulk string length: %d", n)
 		}
 		buf := make([]byte, n+2)
@@ -54,7 +54,7 @@ func ReadRESP(r *bufio.Reader) ([]string, error) {
 			return nil, err
 		}
 		count, err := strconv.Atoi(strings.TrimSuffix(line, "\r\n"))
-		if err != nil || count < 0 {
+		if err != nil || count < 0 || count > 10000 {
 			return nil, fmt.Errorf("invalid array length: %d", count)
 		}
 		items := make([]string, count)
@@ -107,7 +107,13 @@ func HandleConn(conn net.Conn, store *middleware.MetricsMiddleware){
 		} else {
 			for i, value := range resAry {
 				if errAry[i] != nil {
-					conn.Write(fmt.Appendf(nil, "-ERR %s\r\n", errAry[i]))
+					if errStr := fmt.Sprint(errAry[i]); strings.Contains(errStr, "not found") {
+						conn.Write([]byte("$-1\r\n"))
+					} else {
+						conn.Write(fmt.Appendf(nil, "-ERR %s\r\n", errAry[i]))
+					}
+				} else if v, ok := value.(int); ok {
+					conn.Write(fmt.Appendf(nil, ":%d\r\n", v))
 				} else {
 					if value == "" {
 						value = "Request SuccessFull"
